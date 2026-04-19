@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Hardtail Telemetry Manual</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+
+  <style>
+    :root {
+      --bg:        #f0ece2;
+      --dark:      #1a1a1a;
+      --orange:    #d4631a;
+      --blue:      #2a5c8a;
+      --mono:      'Courier New', Courier, monospace;
+    }
+
+    /* ── Override reveal defaults ── */
+    .reveal-viewport { background: var(--bg); }
+    .reveal .slides   { text-align: left; }
+
+    /* ── Title slide ── */
+    .title-slide {
+      display: flex !important;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      height: 100%;
+      padding: 0 80px;
+      box-sizing: border-box;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .title-slide::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg,   transparent, transparent 39px, rgba(42,92,138,.12) 39px, rgba(42,92,138,.12) 40px),
+        repeating-linear-gradient(90deg,  transparent, transparent 39px, rgba(42,92,138,.12) 39px, rgba(42,92,138,.12) 40px);
+      pointer-events: none;
+    }
+    .title-slide .corner {
+      position: absolute;
+      width: 60px; height: 60px;
+      border-color: var(--blue);
+      border-style: solid;
+      opacity: .5;
+    }
+    .title-slide .corner.tl { top: 30px; left: 30px; border-width: 3px 0 0 3px; }
+    .title-slide .corner.tr { top: 30px; right: 30px; border-width: 3px 3px 0 0; }
+    .title-slide .corner.bl { bottom: 30px; left: 30px; border-width: 0 0 3px 3px; }
+    .title-slide .corner.br { bottom: 30px; right: 30px; border-width: 0 3px 3px 0; }
+
+    .title-slide .eyebrow {
+      font-family: var(--mono);
+      font-size: .85rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .title-slide h1 {
+      font-family: 'Arial Black', Arial, sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+      color: var(--dark);
+      margin: 0 0 24px;
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+    }
+    .title-slide .rule {
+      width: 120px; height: 4px;
+      background: var(--orange);
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+    .title-slide .subtitle {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--dark);
+      opacity: .8;
+      line-height: 1.6;
+      max-width: 480px;
+      position: relative;
+      z-index: 1;
+    }
+    .title-slide .badge {
+      position: absolute;
+      bottom: 40px;
+      right: 60px;
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      color: var(--blue);
+      opacity: .6;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+    .title-slide .bike-icon {
+      position: absolute;
+      right: -40px;
+      bottom: -20px;
+      font-size: 18rem;
+      opacity: .05;
+      line-height: 1;
+      z-index: 0;
+      user-select: none;
+    }
+
+    /* ── Content slides (image) ── */
+    .img-slide {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: var(--bg);
+      padding: 0;
+    }
+    .img-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* ── Progress pip ── */
+    .reveal .progress { background: rgba(0,0,0,.1); }
+    .reveal .progress span { background: var(--orange); }
+
+    /* ── Slide numbers ── */
+    .reveal .slide-number {
+      font-family: var(--mono);
+      font-size: .7rem;
+      background: transparent;
+      color: var(--dark);
+      opacity: .4;
+      bottom: 14px;
+      right: 18px;
+    }
+
+    /* ── Controls ── */
+    .reveal .controls { color: var(--orange); }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ══ TITLE SLIDE ══ -->
+    <section>
+      <div class="title-slide">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <div class="eyebrow">Trek Roscoe 7 &nbsp;·&nbsp; Field Guide</div>
+        <h1>The Hardtail<br>Telemetry<br>Manual</h1>
+        <div class="rule"></div>
+        <div class="subtitle">A biomechanical field guide to mastering<br>the Trek Roscoe 7.</div>
+        <div class="badge">NotebookLM &nbsp;·&nbsp; 12 Modules</div>
+        <div class="bike-icon">🚵</div>
+      </div>
+    </section>
+
+    <!-- ══ PAGE 1 — Bike Geometry Overview ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-01.jpg" alt="The Hardtail Telemetry Manual – Bike Geometry">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 2 — Passive vs Dynamic Riding ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-02.jpg" alt="Passive Riding vs Dynamic Riding">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 3 — Foundational Athletic Stance ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-03.jpg" alt="The Foundational Athletic Stance">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 4 — Visual Targeting & Trajectory ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-04.jpg" alt="Visual Targeting Dictates Physical Trajectory">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 5 — Braking & Traction Mechanics ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-05.jpg" alt="Maximum Control – Handlebar Grip & Braking Force">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 6 — Center of Gravity / Cornering ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-06.jpg" alt="Center of Gravity Manipulation – Cornering Traction">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 7 — Micro-Pedaling ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-07.jpg" alt="Micro-Pedaling Prevents Hardware Strikes">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 8 — Stationary Balance / Track Stand ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-08.jpg" alt="Stationary Balance Enables Mid-Trail Tactical Pauses">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 9 — Trail Waveforms / Pumping ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-09.jpg" alt="Trail Waveforms – Harvesting Free Momentum">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 10 — Rapid Weight Displacement / Front Wheel Lift ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-10.jpg" alt="Rapid Weight Displacement Neutralizes Trail Obstacles">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 11 — Hardtail Skill Matrix ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-11.jpg" alt="The Hardtail Skill Matrix">
+      </div>
+    </section>
+
+    <!-- ══ PAGE 12 — Video Syllabus ══ -->
+    <section>
+      <div class="img-slide">
+        <img src="images/slide-12.jpg" alt="The Video Syllabus – Further Mechanical Study">
+      </div>
+    </section>
+
+  </div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1440,
+    height: 810,
+    margin: 0,
+    minScale: 0.2,
+    maxScale: 2.0,
+    keyboard: true,
+    overview: true,
+  });
+</script>
+</body>
+</html>
