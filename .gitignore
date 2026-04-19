@@ -137,3 +137,11 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# trail-infograph: Playwright output
+trail-infograph/test-results/
+trail-infograph/playwright-report/
+trail-infograph/blob-report/
+
+# trail-infograph: stray Python cache (no tracked .py here)
+trail-infograph/__pycache__/

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Git pre-commit: ESLint → Node tests → Playwright headless sanity (trail-infograph).
+# Any step exiting non-zero aborts the commit (set -e).
+#
+# One-time setup (repo root):
+#   git config core.hooksPath .githooks
+#   cd trail-infograph && npm ci    # installs deps + Chromium via postinstall
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+INF="${ROOT}/trail-infograph"
+
+if [[ ! -f "${INF}/package.json" ]]; then
+  echo "pre-commit: missing ${INF}/package.json" >&2
+  exit 1
+fi
+
+if [[ ! -d "${INF}/node_modules" ]]; then
+  echo "pre-commit: install dependencies first: cd trail-infograph && npm ci" >&2
+  exit 1
+fi
+
+cd "${INF}"
+
+echo "pre-commit: eslint…"
+npm run lint
+
+echo "pre-commit: node --test…"
+npm run test
+
+echo "pre-commit: playwright (headless sanity)…"
+npm run sanity
+
+echo "pre-commit: ok (lint, tests, sanity passed)."

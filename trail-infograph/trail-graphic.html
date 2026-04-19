@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Shore MTB Guide: 01915 Edition</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Palette: Vibrant Energetic (Blue #2563EB, Orange #F97316, Emerald #10B981, Purple #8B5CF6) -->
+<style>
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 40vh;
+    max-height: 400px;
+}
+@media (max-width: 640px) {
+    .chart-container {
+        height: 50vh;
+        max-height: 350px;
+    }
+}
+.glass-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    transition: transform 0.2s ease-in-out;
+}
+.glass-card:hover {
+    transform: translateY(-4px);
+}
+.metric-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+</style>
+</head>
+<body class="antialiased pb-20">
+<!--
+  North Shore MTB infographic: static HTML, no build step.
+  Loads Tailwind (styling) and Chart.js (charts) from CDNs; scripts run after DOM parse.
+  Page flow: hero → ideal terrain mix + doughnut chart → drive times → stacked terrain %
+  → trail cards (same 10 locations as charts) → tips / community.
+-->
+
+<header class="bg-blue-600 text-white py-16 px-4 shadow-lg mb-10 text-center">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">North Shore MTB Guide: 01915</h1>
+        <p class="text-xl text-blue-100 mb-6 font-light">Data-Driven Trail Selection for the Trek Roscoe 7 Rider</p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm font-medium">
+            <span class="bg-blue-800 bg-opacity-50 px-4 py-2 rounded-full">&#128690; Bike: Trek Roscoe 7</span>
+            <span class="bg-blue-800 bg-opacity-50 px-4 py-2 rounded-full">&#127941; Level: Beginner / Moderate</span>
+            <span class="bg-blue-800 bg-opacity-50 px-4 py-2 rounded-full">&#128205; Base: Beverly, MA (01915)</span>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+    <!-- Target mix: narrative + doughnut mirroring 40/40/20 gravel / singletrack / paved. -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        <div class="glass-card">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b-2 border-orange-500 pb-2 inline-block">The Perfect Terrain Mix</h2>
+            <p class="text-slate-600 mb-6 leading-relaxed">
+                As a beginner to moderate rider, your target terrain dictates where you should ride. The requested optimal mix balances manageable gravel for fitness and smooth singletrack for skill-building, with a touch of paved access. The <strong>Trek Roscoe 7</strong>, with its high-volume 2.6-inch tires, is engineered precisely for this 40/40 split, effortlessly soaking up roots on the singletrack while maintaining momentum on fire roads.
+            </p>
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-4 h-4 bg-orange-500 rounded-full"></div>
+                <span class="text-slate-700 font-semibold">40% Moderate/Heavy Gravel</span>
+            </div>
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-4 h-4 bg-emerald-500 rounded-full"></div>
+                <span class="text-slate-700 font-semibold">40% Low/Moderate Singletrack</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="w-4 h-4 bg-slate-400 rounded-full"></div>
+                <span class="text-slate-700 font-semibold">20% Paved Road Access</span>
+            </div>
+        </div>
+        <div class="glass-card flex flex-col justify-center items-center">
+            <div class="chart-container">
+                <canvas id="targetMixChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drive times: horizontal bar chart; minutes from Beverly to each place (same order as locations[] in script). -->
+    <section class="glass-card">
+        <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b-2 border-blue-600 pb-2 inline-block">Drive Time Analysis</h2>
+        <p class="text-slate-600 mb-8 leading-relaxed">
+            Convenience is key to consistent riding. All analyzed locations are within a 15-minute radius of Beverly. This chart ranks the top 10 locations by proximity.
+        </p>
+        <div class="chart-container" style="max-height: 500px; height: 50vh; max-width: 100%;">
+            <canvas id="driveTimeChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Stacked bars: per-location gravel / singletrack / paved shares (0–100%, three datasets). -->
+    <section class="glass-card">
+        <h2 class="text-2xl font-bold text-slate-800 mb-4 border-b-2 border-purple-500 pb-2 inline-block">Location Terrain Breakdown</h2>
+        <p class="text-slate-600 mb-8 leading-relaxed">
+            Comparative analysis of terrain composition at each location.
+        </p>
+        <div class="chart-container" style="max-height: 500px; height: 50vh; max-width: 100%;">
+            <canvas id="terrainCompositionChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Trail cards: filled at runtime by script from directoryData (parallel list to locations + chart arrays). -->
+    <section>
+        <h2 class="text-3xl font-extrabold text-slate-800 mb-8 text-center">The Top 10 Trail Directory</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="trailDirectory">
+        </div>
+    </section>
+
+    <!-- Static callouts: gear and local club (not chart-driven). -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+        <div class="bg-blue-50 border-l-8 border-blue-600 p-6 rounded-r-lg shadow-sm">
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">&#128736; Mechanical Insight</h3>
+            <p class="text-lg text-slate-700 font-semibold mb-1">Optimal Tire Pressure</p>
+            <p class="text-slate-600">Since the Roscoe 7 uses high-volume <strong>2.6-inch tires</strong>, avoid over-inflation. Run between <strong>18-22 PSI</strong> for off-road trails.</p>
+        </div>
+        <div class="bg-emerald-50 border-l-8 border-emerald-600 p-6 rounded-r-lg shadow-sm">
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">&#128101; Community Connection</h3>
+            <p class="text-lg text-slate-700 font-semibold mb-1">North Shore NEMBA</p>
+            <p class="text-slate-600">Connect with the New England Mountain Bike Association (NEMBA) for group rides.</p>
+        </div>
+    </section>
+</main>
+
+<script>
+/*
+  Execution: runs once at end of body (DOM ready). Order: shared helpers/options →
+  doughnut (target mix) → bar charts (use shared locations[]) → append trail cards.
+  Chart.js v3+: tooltip title callback receives an array of tooltip items; use [0] for the active point.
+*/
+// Split long axis labels into multi-line strings for readability on small charts.
+function wrapLabel(label) {
+    if (label.length <= 16) return label;
+    const words = label.split(' ');
+    let lines = [];
+    let currentLine = '';
+    for (let word of words) {
+        if ((currentLine + word).length > 16) {
+            if (currentLine) lines.push(currentLine.trim());
+            currentLine = word + ' ';
+        } else {
+            currentLine += word + ' ';
+        }
+    }
+    if (currentLine) lines.push(currentLine.trim());
+    return lines;
+}
+
+const tooltipConfig = {
+    callbacks: {
+        title: function(tooltipItems) {
+            const item = Array.isArray(tooltipItems) ? tooltipItems[0] : tooltipItems;
+            if (!item || !item.chart) return '';
+            let label = item.chart.data.labels[item.dataIndex];
+            return Array.isArray(label) ? label.join(' ') : label;
+        }
+    }
+};
+
+// Shared legend/tooltip; canvas uses maintainAspectRatio false + fixed .chart-container height.
+const commonOptions = {
+    maintainAspectRatio: false,
+    plugins: {
+        tooltip: tooltipConfig,
+        legend: {
+            position: 'bottom',
+            labels: { font: { family: "'Segoe UI', Roboto, sans-serif" } }
+        }
+    }
+};
+
+// 1) Ideal terrain mix — doughnut; values [40, 40, 20] match copy in the left column.
+const mixCtx = document.getElementById('targetMixChart').getContext('2d');
+new Chart(mixCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Gravel', 'Singletrack', 'Paved'].map(wrapLabel),
+        datasets: [{
+            data: [40, 40, 20],
+            backgroundColor: ['#F97316', '#10B981', '#94A3B8'],
+            borderWidth: 0
+        }]
+    },
+    options: { ...commonOptions, cutout: '65%' }
+});
+
+// Index order is shared by drive-time array, terrain dataset rows, and directoryData (keep in sync).
+const locations = [
+    'Willowdale State Forest', 'Bradley Palmer', 'Beverly Commons', 'Chebacco Woods', 
+    'Gordon College', 'Manchester Loops', 'Norwood Pond', 'Sally Milligan', 
+    'Ravenswood Park', 'J.C. Phillips'
+];
+
+// 2) Drive time — horizontal bars; data[] minutes align 1:1 with locations[].
+const driveCtx = document.getElementById('driveTimeChart').getContext('2d');
+new Chart(driveCtx, {
+    type: 'bar',
+    data: {
+        labels: locations.map(wrapLabel),
+        datasets: [{
+            label: 'Drive Time (Mins)',
+            data: [15, 12, 5, 10, 8, 15, 5, 5, 15, 10],
+            backgroundColor: '#2563EB',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        ...commonOptions,
+        indexAxis: 'y',
+        scales: { x: { beginAtZero: true } }
+    }
+});
+
+// 3) Terrain — stacked vertical bars; each column sums to 100 (gravel + singletrack + paved).
+const terrainCtx = document.getElementById('terrainCompositionChart').getContext('2d');
+new Chart(terrainCtx, {
+    type: 'bar',
+    data: {
+        labels: locations.map(wrapLabel),
+        datasets: [
+            { label: 'Gravel', data: [50, 60, 30, 40, 50, 80, 80, 50, 70, 100], backgroundColor: '#F97316' },
+            { label: 'Singletrack', data: [50, 40, 70, 60, 50, 0, 0, 50, 30, 0], backgroundColor: '#10B981' },
+            { label: 'Paved', data: [0, 0, 0, 0, 0, 20, 20, 0, 0, 0], backgroundColor: '#94A3B8' }
+        ]
+    },
+    options: {
+        ...commonOptions,
+        scales: { x: { stacked: true }, y: { stacked: true, max: 100 } }
+    }
+});
+
+// Trail directory: g/s = gravel/singletrack % for badges; short names vs. locations[] for chart labels.
+const directoryData = [
+    { name: "Willowdale", loc: "Topsfield", time: "15m", g: 50, s: 50, desc: "Best overall beginner spot." },
+    { name: "Bradley Palmer", loc: "Topsfield", time: "12m", g: 60, s: 40, desc: "Great carriage roads." },
+    { name: "Beverly Commons", loc: "Beverly", time: "5m", g: 30, s: 70, desc: "Local favorite singletrack." },
+    { name: "Chebacco Woods", loc: "Hamilton", time: "10m", g: 40, s: 60, desc: "Pond views and flat paths." },
+    { name: "Gordon College", loc: "Wenham", time: "8m", g: 50, s: 50, desc: "Accessible and varied." },
+    { name: "Manchester Loops", loc: "Manchester", time: "15m", g: 80, s: 0, desc: "High mileage gravel." },
+    { name: "Norwood Pond", loc: "Beverly", time: "5m", g: 80, s: 0, desc: "Quiet dirt paths." },
+    { name: "Sally Milligan", loc: "Beverly", time: "5m", g: 50, s: 50, desc: "Easy grades, confidence builder." },
+    { name: "Ravenswood Park", loc: "Gloucester", time: "15m", g: 70, s: 30, desc: "Scenic Trustees property." },
+    { name: "J.C. Phillips", loc: "Wenham", time: "10m", g: 100, s: 0, desc: "Entirely flat and easy." }
+];
+
+const container = document.getElementById('trailDirectory');
+// Append cards (innerHTML += keeps this file as one script block; trusted static data only).
+directoryData.forEach((item, i) => {
+    container.innerHTML += `
+        <div class="glass-card border-t-4 border-blue-500">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">${i+1}. ${item.name}</h3>
+            <p class="text-sm text-slate-500 mb-4">${item.loc} &bull; ${item.time}</p>
+            <div class="flex gap-2 mb-4">
+                ${item.g > 0 ? `<span class="metric-badge bg-orange-100 text-orange-700">${item.g}% Gravel</span>` : ''}
+                ${item.s > 0 ? `<span class="metric-badge bg-emerald-100 text-emerald-700">${item.s}% Singletrack</span>` : ''}
+            </div>
+            <p class="text-slate-600 text-sm">${item.desc}</p>
+        </div>
+    `;
+});
+</script>
+</body>
+</html>
